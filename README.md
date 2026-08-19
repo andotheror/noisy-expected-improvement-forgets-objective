@@ -30,7 +30,7 @@ Third, on general compact domains, BOI-EI inherits MVR's posterior contraction.
 Under a polynomial metric-entropy condition, its recommendation satisfies
 
 $$f(\widehat x_T)-\min_x f(x)
- =O\\\\\\!\left(\sqrt{\frac{\gamma_T\log T}{T}}\right)
+ =O\\!\left(\sqrt{\frac{\gamma_T\log T}{T}}\right)
  \quad\text{almost surely}.$$
 
 We give the corresponding explicit Matern and squared-exponential rates and

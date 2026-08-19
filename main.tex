@@ -40,183 +40,74 @@
 ]
 
 \begin{abstract}
-Expected improvement (EI) is commonly applied to noisy Bayesian optimization
-by inserting the best observed noisy value into the analytic acquisition
-formula. We characterize the resulting policy under a well-specified
-continuous Gaussian process prior and Gaussian observation noise. The best
-observation diverges at the Gaussian extreme-value scale, while all posterior
-means remain bounded almost surely. A deterministic comparison then shows that
-EI selects a point whose posterior standard deviation is within
-$1-O(1/\sqrt{\log t})$ of the maximum. Thus noisy best-observation EI becomes
-maximum-variance design and asymptotically forgets the objective.
+Expected improvement (EI) is commonly applied to noisy Bayesian optimization by inserting the best observed noisy value into the analytic acquisition formula. We characterize the resulting policy under a well-specified continuous Gaussian process prior and Gaussian observation noise. The best observation diverges at the Gaussian extreme-value scale, while all posterior means remain bounded almost surely. A deterministic comparison then shows that EI selects a point whose posterior standard deviation is within $1-O(1/\sqrt{\log t})$ of the maximum. Thus noisy best-observation EI becomes maximum-variance design and asymptotically forgets the objective.
 
-This has sharply different implications for bandit and optimization metrics.
-On any finite domain with a strictly positive-definite prior covariance, every
-fixed-quality approximate EI policy has linear cumulative regret. Exact EI
-allocates every point frequency $1/m$. Nevertheless, the posterior-mean
-recommendation is eventually optimal. On compact domains, we prove the proper simple-regret guarantee
-$O(\sqrt{\gamma_T\log T/T})$ almost surely, where $\gamma_T$ is maximum
-information gain, and give a uniform high-probability version after an explicit
-burn-in. We also show that the raw noisy error used in recent analyses tends to
-$-\infty$, so its convergence upper bounds do not certify optimization. These
-results resolve the long-run behavior of a standard noisy EI heuristic and
-separate observation extremes, cumulative regret, and recommendation quality.
+This has sharply different implications for bandit and optimization metrics. On any finite domain with a strictly positive-definite prior covariance, every fixed-quality approximate EI policy has linear cumulative regret. Exact EI allocates every point frequency $1/m$. Nevertheless, the posterior-mean recommendation is eventually optimal. On compact domains, we prove the proper simple-regret guarantee $O(\sqrt{\gamma_T\log T/T})$ almost surely, where $\gamma_T$ is maximum information gain, and give a uniform high-probability version after an explicit burn-in. We also show that the raw noisy error used in recent analyses tends to $-\infty$, so its convergence upper bounds do not certify optimization. These results resolve the long-run behavior of a standard noisy EI heuristic and separate observation extremes, cumulative regret, and recommendation quality.
 \end{abstract}
 
 \section{Introduction}
 
-Expected improvement is a foundational acquisition rule for Bayesian
-optimization \citep{jones1998efficient,frazier2018tutorial,garnett2023bayesian}.
-With exact observations, the best value seen so far is both known and meaningful.
-With noisy observations, a widespread plug-in heuristic instead uses the most
-extreme observed response as the incumbent
-\citep{picheny2013benchmark,nguyen2017regret}. We call this policy
-best-observation EI, or BOI-EI.
+Expected improvement is a foundational acquisition rule for Bayesian optimization \citep{jones1998efficient,frazier2018tutorial,garnett2023bayesian}. With exact observations, the best value seen so far is both known and meaningful. With noisy observations, a widespread plug-in heuristic instead uses the most extreme observed response as the incumbent \citep{picheny2013benchmark,nguyen2017regret}. We call this policy best-observation EI, or BOI-EI.
 
-Theoretical accounts of BOI-EI have remained unsettled. An early cumulative
-regret proof uses a fixed stopping threshold and a variance-sum step that does
-not hold at an arbitrary comparator point \citep{nguyen2017regret}. Recent
-Bayesian analyses prove rates for the best noisy response
-\citep{wang2025convergence}, or a dichotomy between cumulative regret and the
-same response-based error \citep{wang2025incumbent}. Yet under unbounded noise,
-the best response is driven by noise rather than objective quality. It is not a
-simple regret.
+Theoretical accounts of BOI-EI have remained unsettled. An early cumulative regret proof uses a fixed stopping threshold and a variance-sum step that does not hold at an arbitrary comparator point \citep{nguyen2017regret}. Recent Bayesian analyses prove rates for the best noisy response \citep{wang2025convergence}, or a dichotomy between cumulative regret and the same response-based error \citep{wang2025incumbent}. Yet under unbounded noise, the best response is driven by noise rather than objective quality. It is not a simple regret.
 
-We identify the resulting algorithmic behavior. Let $B_t$ be the smallest of
-the first $t$ noisy observations. Gaussian extremes give
-$B_t=-\sigma\sqrt{2\log t}(1+o(1))$ almost surely. In contrast, the posterior
-means are uniformly bounded over every time and point. Once $B_t$ lies far
-below their range, improvement is an extreme lower-tail event. Increasing the
-posterior standard deviation dominates every bounded difference in posterior
-mean. This turns BOI-EI into pure exploration.
+We identify the resulting algorithmic behavior. Let $B_t$ be the smallest of the first $t$ noisy observations. Gaussian extremes give $B_t=-\sigma\sqrt{2\log t}(1+o(1))$ almost surely. In contrast, the posterior means are uniformly bounded over every time and point. Once $B_t$ lies far below their range, improvement is an extreme lower-tail event. Increasing the posterior standard deviation dominates every bounded difference in posterior mean. This turns BOI-EI into pure exploration.
 
 \paragraph{Contributions.}
-First, we prove a pathwise equivalence between BOI-EI and maximum-variance
-reduction (MVR). Every $\eta$-approximate EI maximizer has posterior standard
-deviation at least
-\[
- \eta\left(1-O((\log t)^{-1/2})\right)
- \max_x s_t(x).
-\]
-The statement holds on compact domains for any nonzero continuous GP with
-continuous paths. We also give a finite-confidence burn-in after which BOI-EI
-is uniformly a fixed-factor MVR policy.
+First, we prove a pathwise equivalence between BOI-EI and maximum-variance reduction (MVR). Every $\eta$-approximate EI maximizer has posterior standard deviation at least \[ \eta\left(1-O((\log t)^{-1/2})\right) \max_x s_t(x). \] The statement holds on compact domains for any nonzero continuous GP with continuous paths. We also give a finite-confidence burn-in after which BOI-EI is uniformly a fixed-factor MVR policy.
 
-Second, we derive opposite consequences for two standard goals. On a finite
-$m$-point domain with any strictly positive-definite covariance, every
-$\eta$-weak BOI-EI policy assigns each point asymptotic lower frequency
-$\eta^2/m$. Its cumulative regret is linear almost surely. Exact BOI-EI
-queries every point with limiting frequency $1/m$, so its normalized regret
-converges to the uniform average suboptimality. This includes finite
-restrictions of squared-exponential and Mat\'ern kernels. At the same time, a
-posterior-mean recommendation is eventually exactly optimal.
+Second, we derive opposite consequences for two standard goals. On a finite $m$-point domain with any strictly positive-definite covariance, every $\eta$-weak BOI-EI policy assigns each point asymptotic lower frequency $\eta^2/m$. Its cumulative regret is linear almost surely. Exact BOI-EI queries every point with limiting frequency $1/m$, so its normalized regret converges to the uniform average suboptimality. This includes finite restrictions of squared-exponential and Mat\'ern kernels. At the same time, a posterior-mean recommendation is eventually exactly optimal.
 
-Third, on general compact domains, BOI-EI inherits MVR's posterior contraction.
-Under a polynomial metric-entropy condition, its recommendation satisfies
-\[
- f(\widehat x_T)-\min_x f(x)
- =O\!\left(\sqrt{\frac{\gamma_T\log T}{T}}\right)
- \quad\text{almost surely}.
-\]
-We give the corresponding explicit Mat\'ern and squared-exponential rates and
-a uniform high-probability guarantee. The proof works directly under the GP
-prior and does not assume that a GP sample lies in its covariance RKHS.
+Third, on general compact domains, BOI-EI inherits MVR's posterior contraction. Under a polynomial metric-entropy condition, its recommendation satisfies \[ f(\widehat x_T)-\min_x f(x) =O\!\left(\sqrt{\frac{\gamma_T\log T}{T}}\right) \quad\text{almost surely}. \] We give the corresponding explicit Mat\'ern and squared-exponential rates and a uniform high-probability guarantee. The proof works directly under the GP prior and does not assume that a GP sample lies in its covariance RKHS.
 
-Finally, we revisit the metrics in the closest analyses. Their noisy error
-$B_T-\min f$ tends to $-\infty$ almost surely. Therefore an upper bound that
-tends to zero is true for an uninformative reason. Our proper recommendation
-result supplies the missing optimization guarantee, while the finite-domain
-theorem shows why BOI-EI is unsuitable when cumulative performance matters.
+Finally, we revisit the metrics in the closest analyses. Their noisy error $B_T-\min f$ tends to $-\infty$ almost surely. Therefore an upper bound that tends to zero is true for an uninformative reason. Our proper recommendation result supplies the missing optimization guarantee, while the finite-domain theorem shows why BOI-EI is unsuitable when cumulative performance matters.
 
 \section{Noisy Best-Observation EI}
 \label{sec:setup}
 
-Let $\cX$ be a compact metric space. Let
-$f\sim\operatorname{GP}(0,k)$ have continuous paths and continuous covariance,
-where $k(x,x)\le1$ and $k$ is not identically zero. At round $t$, a predictable
-point $X_t$ is selected and
+Let $\cX$ be a compact metric space. Let $f\sim\operatorname{GP}(0,k)$ have continuous paths and continuous covariance, where $k(x,x)\le1$ and $k$ is not identically zero. At round $t$, a predictable point $X_t$ is selected and
 \begin{equation}
  Y_t=f(X_t)+\epsilon_t,
  \qquad \epsilon_t\stackrel{\mathrm{iid}}\sim N(0,\sigma^2),
  \label{eq:model}
 \end{equation}
-where $\sigma>0$. Independent tie-breaking randomness may be included in the
-filtration $\cF_t$. Let $m_t$ and $s_t^2$ be the latent posterior mean and
-variance after $t$ observations. Sequential GP conjugacy remains valid for
-adaptive designs \citep{bect2019supermartingale}.
+where $\sigma>0$. Independent tie-breaking randomness may be included in the filtration $\cF_t$. Let $m_t$ and $s_t^2$ be the latent posterior mean and variance after $t$ observations. Sequential GP conjugacy remains valid for adaptive designs \citep{bect2019supermartingale}.
 
-For minimization, BOI-EI uses
-\[
- B_t=\min_{i\le t}Y_i,
- \qquad
- \EI_t(x)=s_t(x)\tau\!\left(\frac{B_t-m_t(x)}{s_t(x)}\right),
+For minimization, BOI-EI uses \[ B_t=\min_{i\le t}Y_i, \qquad \EI_t(x)=s_t(x)\tau\!\left(\frac{B_t-m_t(x)}{s_t(x)}\right),
  \label{eq:ei}
-\]
-where $\tau(z)=z\Phi(z)+\phi(z)$. At zero variance, the right side has its
-continuous interpretation. A point $X_{t+1}$ is an $\eta$-weak maximizer if
-\[
- \EI_t(X_{t+1})\ge\eta\sup_{x\in\cX}\EI_t(x),
- \qquad 0<\eta\le1.
-\]
-Exact EI has $\eta=1$. Compactness and continuity ensure that the required
-maxima exist. Our final recommendation is
-$\widehat x_T\in\argmin_x m_T(x)$.
+\] where $\tau(z)=z\Phi(z)+\phi(z)$. At zero variance, the right side has its continuous interpretation. A point $X_{t+1}$ is an $\eta$-weak maximizer if \[ \EI_t(X_{t+1})\ge\eta\sup_{x\in\cX}\EI_t(x), \qquad 0<\eta\le1. \] Exact EI has $\eta=1$. Compactness and continuity ensure that the required maxima exist. Our final recommendation is $\widehat x_T\in\argmin_x m_T(x)$.
 
-We distinguish three quantities. The cumulative regret is
-$R_T=\sum_{t\le T}[f(X_t)-f^*]$, where $f^*=\min_x f(x)$. The proper simple
-regret is $r_T=f(\widehat x_T)-f^*$. The raw noisy error is
-$e_T=B_T-f^*$. Only the first two evaluate objective values at decisions.
+We distinguish three quantities. The cumulative regret is $R_T=\sum_{t\le T}[f(X_t)-f^*]$, where $f^*=\min_x f(x)$. The proper simple regret is $r_T=f(\widehat x_T)-f^*$. The raw noisy error is $e_T=B_T-f^*$. Only the first two evaluate objective values at decisions.
 
 \begin{lemma}[Raw noisy error]
 \label{lem:raw}
-Almost surely,
-\[
- e_T\longrightarrow-\infty,
- \qquad
- \frac{-B_T}{\sqrt{2\log T}}\longrightarrow\sigma.
-\]
+Almost surely, \[ e_T\longrightarrow-\infty, \qquad \frac{-B_T}{\sqrt{2\log T}}\longrightarrow\sigma. \]
 \end{lemma}
 
-Indeed, with $Z=\|f\|_\infty<\infty$ and
-$E_T=\min_{i\le T}\epsilon_i$,
+Indeed, with $Z=\|f\|_\infty<\infty$ and $E_T=\min_{i\le T}\epsilon_i$,
 \begin{equation}
  E_T-Z\le B_T\le E_T+Z.
  \label{eq:sandwich}
 \end{equation}
-The conclusion follows from the Gaussian minimum law. A proof is in
-Appendix~\ref{app:extremes}.
+The conclusion follows from the Gaussian minimum law. A proof is in Appendix~\ref{app:extremes}.
 
 \section{EI Becomes Maximum Variance}
 \label{sec:mvr}
 
-The other ingredient is that posterior means cannot follow the diverging
-incumbent.
+The other ingredient is that posterior means cannot follow the diverging incumbent.
 
 \begin{lemma}[Uniform posterior-mean bound]
 \label{lem:mean}
-Almost surely,
-\[
- \sup_{t\ge0}\sup_{x\in\cX}|m_t(x)|<\infty.
-\]
+Almost surely, \[ \sup_{t\ge0}\sup_{x\in\cX}|m_t(x)|<\infty. \]
 \end{lemma}
 
-To see this, continuous Gaussian processes on compact sets satisfy
-$\E Z<\infty$. Since $m_t(x)=\E[f(x)\mid\cF_t]$,
-\[
- \sup_x|m_t(x)|\le \E[Z\mid\cF_t].
-\]
-The right side is a uniformly integrable martingale. It converges and is
-pathwise bounded. This short argument is useful because it is uniform over
-both time and the continuous domain.
+To see this, continuous Gaussian processes on compact sets satisfy $\E Z<\infty$. Since $m_t(x)=\E[f(x)\mid\cF_t]$, \[ \sup_x|m_t(x)|\le \E[Z\mid\cF_t]. \] The right side is a uniformly integrable martingale. It converges and is pathwise bounded. This short argument is useful because it is uniform over both time and the continuous domain.
 
-The next deterministic lemma contains the main comparison. It uses only that
-$\tau$ is increasing.
+The next deterministic lemma contains the main comparison. It uses only that $\tau$ is increasing.
 
 \begin{lemma}[EI versus variance]
 \label{lem:comparison}
-Consider one posterior state satisfying $|m(x)|\le K$ for all $x$, with
-incumbent $B=-a$ where $a>K$. Let $v=\sup_xs(x)>0$. Every $\eta$-weak EI
-maximizer $x_{\rm EI}$ satisfies
+Consider one posterior state satisfying $|m(x)|\le K$ for all $x$, with incumbent $B=-a$ where $a>K$. Let $v=\sup_xs(x)>0$. Every $\eta$-weak EI maximizer $x_{\rm EI}$ satisfies
 \begin{equation}
  \frac{s(x_{\rm EI})}{v}>
  \eta\frac{a-K}{a+K}.
@@ -224,28 +115,15 @@ maximizer $x_{\rm EI}$ satisfies
 \end{equation}
 \end{lemma}
 
-For a variance maximizer $x_v$, suppose instead that
-$s(x)\le\eta(a-K)v/(a+K)$. Then
-\[
- \frac{a+m(x)}{s(x)}
- \ge\frac{a+K}{\eta v}
- \ge\frac{a+m(x_v)}{v}.
-\]
-Monotonicity of $\tau$ makes $\EI(x)<\eta\EI(x_v)$, a contradiction.
+For a variance maximizer $x_v$, suppose instead that $s(x)\le\eta(a-K)v/(a+K)$. Then \[ \frac{a+m(x)}{s(x)} \ge\frac{a+K}{\eta v} \ge\frac{a+m(x_v)}{v}. \] Monotonicity of $\tau$ makes $\EI(x)<\eta\EI(x_v)$, a contradiction.
 
-The Gaussian lower-tail expansion makes the mechanism visible. For
-$u=(a+m(x))/s(x)\to\infty$,
+The Gaussian lower-tail expansion makes the mechanism visible. For $u=(a+m(x))/s(x)\to\infty$,
 \begin{equation}
  \log\EI(x)=\log s(x)-\frac{u^2}{2}-2\log u
  -\frac12\log(2\pi)+O(u^{-2}).
  \label{eq:mills-intuition}
 \end{equation}
-The leading penalty is $-a^2/(2s(x)^2)$. A bounded posterior-mean difference
-cannot compensate for a fixed multiplicative variance loss as $a\to\infty$.
-Lemma~\ref{lem:comparison} formalizes this intuition without using an
-asymptotic expansion. Equation~\eqref{eq:mills-intuition} also explains why
-direct floating-point EI values underflow in this regime and why optimizing
-log-EI is useful \citep{ament2023unexpected}.
+The leading penalty is $-a^2/(2s(x)^2)$. A bounded posterior-mean difference cannot compensate for a fixed multiplicative variance loss as $a\to\infty$. Lemma~\ref{lem:comparison} formalizes this intuition without using an asymptotic expansion. Equation~\eqref{eq:mills-intuition} also explains why direct floating-point EI values underflow in this regime and why optimizing log-EI is useful \citep{ament2023unexpected}.
 
 \begin{theorem}[Noise-induced design]
 \label{thm:mvr}
@@ -256,55 +134,31 @@ For any $\eta$-weak BOI-EI policy,
  \quad\text{almost surely},
  \label{eq:mvr-rate}
 \end{equation}
-where $v_t=\sup_xs_t(x)$. In particular,
-\[
- \liminf_{t\to\infty}\frac{s_t(X_{t+1})}{v_t}\ge\eta.
-\]
-For exact EI, the ratio converges to one with gap
-$O((\log t)^{-1/2})$.
+where $v_t=\sup_xs_t(x)$. In particular, \[ \liminf_{t\to\infty}\frac{s_t(X_{t+1})}{v_t}\ge\eta. \] For exact EI, the ratio converges to one with gap $O((\log t)^{-1/2})$.
 \end{theorem}
 
-Lemmas~\ref{lem:raw} and \ref{lem:mean} give a finite random $K$ and
-$a_t=-B_t=\sigma\sqrt{2\log t}(1+o(1))$. Lemma~\ref{lem:comparison} applies
-eventually, and
-$(a_t-K)/(a_t+K)=1-O((\log t)^{-1/2})$. The result is objective-blind. The
-objective affects only the vanishing correction.
+Lemmas~\ref{lem:raw} and \ref{lem:mean} give a finite random $K$ and $a_t=-B_t=\sigma\sqrt{2\log t}(1+o(1))$. Lemma~\ref{lem:comparison} applies eventually, and $(a_t-K)/(a_t+K)=1-O((\log t)^{-1/2})$. The result is objective-blind. The objective affects only the vanishing correction.
 
-The pathwise statement also has a finite-confidence counterpart. Its explicit
-form helps explain why the effect can emerge slowly.
+The pathwise statement also has a finite-confidence counterpart. Its explicit form helps explain why the effect can emerge slowly.
 
 \begin{theorem}[Uniform burn-in]
 \label{thm:burnin}
-Fix $0<\rho<\eta$, $0<\delta<1$, and $p>1$. Put
-\[
+Fix $0<\rho<\eta$, $0<\delta<1$, and $p>1$. Put \[
  \begin{aligned}
  L&=(3\E[Z^p]/\delta)^{1/p},&K&=\frac{p}{p-1}L,\\
  A&=K\frac{\eta+\rho}{\eta-\rho},&
  N&=\left\lceil\frac{\log(3/\delta)}
  {\Phi(-(A+L)/\sigma)}\right\rceil.
  \end{aligned}
-\]
-With probability at least $1-\delta$, every $t\ge N$ satisfies
-$s_t(X_{t+1})>\rho v_t$.
+\] With probability at least $1-\delta$, every $t\ge N$ satisfies $s_t(X_{t+1})>\rho v_t$.
 \end{theorem}
 
-Doob's $L^p$ inequality bounds every posterior mean by $K$. Markov's inequality
-bounds $Z$ by $L$. The definition of $N$ ensures that one of the first $N$
-noises is below $-(A+L)$ with the remaining probability. Then $B_t\le-A$ for
-all $t\ge N$, and Lemma~\ref{lem:comparison} gives the claim. Full probability
-bookkeeping appears in Appendix~\ref{app:burnin}.
+Doob's $L^p$ inequality bounds every posterior mean by $K$. Markov's inequality bounds $Z$ by $L$. The definition of $N$ ensures that one of the first $N$ noises is below $-(A+L)$ with the remaining probability. Then $B_t\le-A$ for all $t\ge N$, and Lemma~\ref{lem:comparison} gives the claim. Full probability bookkeeping appears in Appendix~\ref{app:burnin}.
 
 \section{Proper Recommendation Regret}
 \label{sec:proper}
 
-Define maximum information gain
-\[
- \gamma_T=\sup_{x_{1:T}\in\cX^T}
- \frac12\log\det(I+\sigma^{-2}K_T),
-\]
-where $(K_T)_{ij}=k(x_i,x_j)$. Theorem~\ref{thm:mvr} transfers the standard
-MVR contraction mechanism \citep{vakili2021optimal,iwazaki2025improved} to
-BOI-EI.
+Define maximum information gain \[ \gamma_T=\sup_{x_{1:T}\in\cX^T} \frac12\log\det(I+\sigma^{-2}K_T), \] where $(K_T)_{ij}=k(x_i,x_j)$. Theorem~\ref{thm:mvr} transfers the standard MVR contraction mechanism \citep{vakili2021optimal,iwazaki2025improved} to BOI-EI.
 
 \begin{theorem}[Posterior contraction]
 \label{thm:variance}
@@ -321,9 +175,7 @@ On the event in Theorem~\ref{thm:burnin}, every $T\ge2N$ satisfies
 \end{equation}
 \end{theorem}
 
-Posterior variances decrease with observations. After a finite pathwise
-burn-in, selected variances are at least a fixed fraction of $v_T^2$. The
-determinant identity and concavity of the logarithm give
+Posterior variances decrease with observations. After a finite pathwise burn-in, selected variances are at least a fixed fraction of $v_T^2$. The determinant identity and concavity of the logarithm give
 \begin{equation}
  \sum_{t=1}^T s_{t-1}^2(X_t)
  \le\frac{2\gamma_T}{\log(1+\sigma^{-2})}.
@@ -331,9 +183,7 @@ determinant identity and concavity of the logarithm give
 \end{equation}
 Combining the two facts proves the theorem.
 
-For a proper simple regret, pointwise posterior contraction is insufficient.
-Let
-$d_k(x,x')^2=k(x,x)+k(x',x')-2k(x,x')$ be the prior canonical metric.
+For a proper simple regret, pointwise posterior contraction is insufficient. Let $d_k(x,x')^2=k(x,x)+k(x',x')-2k(x,x')$ be the prior canonical metric.
 
 \begin{theorem}[Proper simple regret]
 \label{thm:regret}
@@ -348,9 +198,7 @@ Then the posterior-mean recommendation obeys
  \quad\text{almost surely}.
  \label{eq:proper-rate}
 \end{equation}
-Moreover, fix $\rho<\eta$ and use Theorem~\ref{thm:burnin} with confidence
-$\delta/2$. There is a deterministic $C_\rho$ such that, with probability at
-least $1-\delta$, simultaneously for every $T\ge2N$,
+Moreover, fix $\rho<\eta$ and use Theorem~\ref{thm:burnin} with confidence $\delta/2$. There is a deterministic $C_\rho$ such that, with probability at least $1-\delta$, simultaneously for every $T\ge2N$,
 \begin{equation}
  r_T\le C_\rho
  \sqrt{\frac{\gamma_T\log(T/\delta)}{T}}.
@@ -358,53 +206,23 @@ least $1-\delta$, simultaneously for every $T\ge2N$,
 \end{equation}
 \end{theorem}
 
-Conditionally on $\cF_T$, the residual $g_T=f-m_T$ is a centered GP whose
-maximum standard deviation is $v_T$. Its canonical metric is no larger than
-$d_k$ and has diameter at most $2v_T$. Dudley's entropy integral gives
-\[
- \E[\|g_T\|_\infty\mid\cF_T]
- \le C_0v_T\sqrt{\log(e/v_T)}.
-\]
-A Schur-complement bound shows $v_T^2\ge c/(T+\sigma^2)$, so the logarithm is
-$O(\log T)$. Conditional Borell concentration and ordinary Borel--Cantelli
-then yield $\|g_T\|_\infty=O(v_T\sqrt{\log T})$ almost surely
-\citep{adler2007random}. Finally,
-$r_T\le2\|g_T\|_\infty$. A summable conditional tail bound gives the uniform
-finite-confidence statement. Appendix~\ref{app:regret} supplies all details.
+Conditionally on $\cF_T$, the residual $g_T=f-m_T$ is a centered GP whose maximum standard deviation is $v_T$. Its canonical metric is no larger than $d_k$ and has diameter at most $2v_T$. Dudley's entropy integral gives \[ \E[\|g_T\|_\infty\mid\cF_T] \le C_0v_T\sqrt{\log(e/v_T)}. \] A Schur-complement bound shows $v_T^2\ge c/(T+\sigma^2)$, so the logarithm is $O(\log T)$. Conditional Borell concentration and ordinary Borel--Cantelli then yield $\|g_T\|_\infty=O(v_T\sqrt{\log T})$ almost surely \citep{adler2007random}. Finally, $r_T\le2\|g_T\|_\infty$. A summable conditional tail bound gives the uniform finite-confidence statement. Appendix~\ref{app:regret} supplies all details.
 
 \begin{corollary}[Common kernels]
 \label{cor:kernels}
-On a compact subset of $\mathbb R^d$, an isotropic Mat\'ern kernel with
-smoothness $\nu>1/2$ gives
-\[
- r_T=O\!\left(
- \frac{(\log T)^{1/2+\nu/(2\nu+d)}}{T^{\nu/(2\nu+d)}}
- \right)
- \quad\text{a.s.}
-\]
-For the squared-exponential kernel,
-\[
- r_T=O\!\left(T^{-1/2}(\log T)^{(d+2)/2}\right)
- \quad\text{almost surely}.
-\]
+On a compact subset of $\mathbb R^d$, an isotropic Mat\'ern kernel with smoothness $\nu>1/2$ gives \[ r_T=O\!\left( \frac{(\log T)^{1/2+\nu/(2\nu+d)}}{T^{\nu/(2\nu+d)}} \right) \quad\text{a.s.} \] For the squared-exponential kernel, \[ r_T=O\!\left(T^{-1/2}(\log T)^{(d+2)/2}\right) \quad\text{almost surely}. \]
 \end{corollary}
 
-These follow from the information-gain bounds
-$\gamma_T=O(T^{d/(2\nu+d)}(\log T)^{2\nu/(2\nu+d)})$ and
-$\gamma_T=O((\log T)^{d+1})$ \citep{vakili2021information}. The polynomial
-entropy condition holds for both kernels. Unlike frequentist RKHS lower bounds,
-Corollary~\ref{cor:kernels} makes no claim of Bayesian minimax optimality.
+These follow from the information-gain bounds $\gamma_T=O(T^{d/(2\nu+d)}(\log T)^{2\nu/(2\nu+d)})$ and $\gamma_T=O((\log T)^{d+1})$ \citep{vakili2021information}. The polynomial entropy condition holds for both kernels. Unlike frequentist RKHS lower bounds, Corollary~\ref{cor:kernels} makes no claim of Bayesian minimax optimality.
 
 \section{Linear Regret on Finite Domains}
 \label{sec:finite}
 
-The MVR limit is not a no-regret mechanism. On finite domains it produces a
-complete allocation law.
+The MVR limit is not a no-regret mechanism. On finite domains it produces a complete allocation law.
 
 \begin{theorem}[Persistent exploration and equal allocation]
 \label{thm:finite}
-Let $\cX=\{1,\ldots,m\}$ with $m\ge2$, and let the GP prior covariance matrix
-$K$ be strictly positive definite. Under $\eta$-weak BOI-EI,
+Let $\cX=\{1,\ldots,m\}$ with $m\ge2$, and let the GP prior covariance matrix $K$ be strictly positive definite. Under $\eta$-weak BOI-EI,
 \begin{equation}
  \limsup_{T\to\infty}
  \frac{\max_i n_i(T)}{\min_j n_j(T)}\le\eta^{-2},
@@ -432,46 +250,23 @@ where $n_i(T)$ is the number of queries to point $i$. Consequently,
  \quad\text{almost surely}.
  \label{eq:linear}
 \end{equation}
-In contrast, $m_T(i)\to f_i$ for every $i$. The recommendation
-$\widehat x_T$ is therefore optimal after a finite random time almost surely.
+In contrast, $m_T(i)\to f_i$ for every $i$. The recommendation $\widehat x_T$ is therefore optimal after a finite random time almost surely.
 \end{theorem}
 
-The optimum is unique almost surely because $K$ is strictly positive definite.
-Every point must be sampled infinitely often. Otherwise, points sampled only
-finitely often retain positive conditional variance, while repeatedly sampled
-points have variance tending to zero, contradicting Theorem~\ref{thm:mvr}.
-With $D_T=\diag(n_1(T),\ldots,n_m(T))$, the posterior covariance is
-\[
- S_T=(K^{-1}+\sigma^{-2}D_T)^{-1}.
-\]
-Since $\min_i n_i(T)\to\infty$, a symmetric Neumann expansion gives
+The optimum is unique almost surely because $K$ is strictly positive definite. Every point must be sampled infinitely often. Otherwise, points sampled only finitely often retain positive conditional variance, while repeatedly sampled points have variance tending to zero, contradicting Theorem~\ref{thm:mvr}. With $D_T=\diag(n_1(T),\ldots,n_m(T))$, the posterior covariance is \[ S_T=(K^{-1}+\sigma^{-2}D_T)^{-1}. \] Since $\min_i n_i(T)\to\infty$, a symmetric Neumann expansion gives
 \begin{equation}
  S_T(i,i)=\frac{\sigma^2}{n_i(T)}(1+o(1))
  \quad\text{uniformly in }i.
  \label{eq:finite-asymptotic}
 \end{equation}
-Theorem~\ref{thm:mvr} now says that the selected point's count is at most an
-$\eta^{-2}+o(1)$ factor above the smallest count. A last-selection argument
-gives \eqref{eq:persistent}. For exact EI this factor is one, making all count
-ratios converge to one and proving \eqref{eq:equal}. Strong laws for each
-point's noise sequence give posterior consistency. The complete argument is in
-Appendix~\ref{app:finite}.
+Theorem~\ref{thm:mvr} now says that the selected point's count is at most an $\eta^{-2}+o(1)$ factor above the smallest count. A last-selection argument gives \eqref{eq:persistent}. For exact EI this factor is one, making all count ratios converge to one and proving \eqref{eq:equal}. Strong laws for each point's noise sequence give posterior consistency. The complete argument is in Appendix~\ref{app:finite}.
 
-The theorem applies to any finite restriction on which a squared-exponential
-or Mat\'ern kernel matrix is strictly positive definite. It also clarifies the
-distinction from posterior-value expected improvement in ranking and selection,
-whose allocations track optimal computing budget allocation
-\citep{ryzhov2016convergence}. Raw BOI-EI instead equalizes marginal
-uncertainties.
+The theorem applies to any finite restriction on which a squared-exponential or Mat\'ern kernel matrix is strictly positive definite. It also clarifies the distinction from posterior-value expected improvement in ranking and selection, whose allocations track optimal computing budget allocation \citep{ryzhov2016convergence}. Raw BOI-EI instead equalizes marginal uncertainties.
 
 \section{Relationship to Existing EI Theory}
 \label{sec:related}
 
-Table~\ref{tab:variants} separates nearby policies. A numerical nugget in a
-noise-free objective model and actual unbounded observation noise enter the
-same GP matrix algebra, but their incumbents behave differently. Likewise, a
-posterior-mean incumbent is bounded by construction, so the argument in
-Theorem~\ref{thm:mvr} does not apply.
+Table~\ref{tab:variants} separates nearby policies. A numerical nugget in a noise-free objective model and actual unbounded observation noise enter the same GP matrix algebra, but their incumbents behave differently. Likewise, a posterior-mean incumbent is bounded by construction, so the argument in Theorem~\ref{thm:mvr} does not apply.
 
 \begin{table*}[t]
 \centering
@@ -500,35 +295,12 @@ case. The present results concern the last row.}
 \end{table*}
 
 \paragraph{Noisy BOI analyses.}
-\citet{nguyen2017regret} claim sublinear cumulative regret for BOI-EI with a
-fixed positive stopping threshold. Their Lemma 7 bounds
-$\sum_t s_{t-1}^2(x)$ at an arbitrary fixed $x$ by maximum information gain.
-This extension of the sampled-point identity is not valid. For two independent
-arms, repeatedly observing arm one leaves arm two's variance constant. The
-left side at arm two is linear, while maximum information gain is logarithmic.
-The fixed threshold also stops after finitely many rounds and does not establish
-an infinite-horizon no-regret property.
+\citet{nguyen2017regret} claim sublinear cumulative regret for BOI-EI with a fixed positive stopping threshold. Their Lemma 7 bounds $\sum_t s_{t-1}^2(x)$ at an arbitrary fixed $x$ by maximum information gain. This extension of the sampled-point identity is not valid. For two independent arms, repeatedly observing arm one leaves arm two's variance constant. The left side at arm two is linear, while maximum information gain is logarithmic. The fixed threshold also stops after finitely many rounds and does not establish an infinite-horizon no-regret property.
 
-\citet{wang2025convergence} prove a rate for an error defined using the best
-noisy observation. \citet{wang2025incumbent} prove that BOI-EI either has
-sublinear cumulative regret or their noisy simple regret decreases quickly.
-Lemma~\ref{lem:raw} shows that this noisy regret tends to $-\infty$. Under their
-Gaussian model, the second branch of the dichotomy occurs after a finite random
-time. Theorem~\ref{thm:finite} determines the actual cumulative behavior on
-finite domains, while Theorem~\ref{thm:regret} replaces the raw metric with a
-proper recommendation.
+\citet{wang2025convergence} prove a rate for an error defined using the best noisy observation. \citet{wang2025incumbent} prove that BOI-EI either has sublinear cumulative regret or their noisy simple regret decreases quickly. Lemma~\ref{lem:raw} shows that this noisy regret tends to $-\infty$. Under their Gaussian model, the second branch of the dichotomy occurs after a finite random time. Theorem~\ref{thm:finite} determines the actual cumulative behavior on finite domains, while Theorem~\ref{thm:regret} replaces the raw metric with a proper recommendation.
 
 \paragraph{Different incumbents and observation models.}
-Posterior-mean incumbents avoid the diverging extreme
-\citep{wang2014theoretical,tranthe2022regret,wang2025incumbent}.
-Covariance-corrected EI and integrated noisy EI change the acquisition itself
-\citep{zhou2024corrected,garnett2023bayesian}. The consistency theorem of
-\citet{bect2019supermartingale} treats EI with exact observations and knowledge
-gradient with noise. The recent fixed-prior minimax theory of
-\citet{vazquez2026fixed} also assumes exact observations. Practical EGO with a
-positive numerical nugget uses noise-free objective values, so its incumbent
-does not diverge \citep{wang2026practical}. None of these results describes the
-raw noisy BOI policy studied here.
+Posterior-mean incumbents avoid the diverging extreme \citep{wang2014theoretical,tranthe2022regret,wang2025incumbent}. Covariance-corrected EI and integrated noisy EI change the acquisition itself \citep{zhou2024corrected,garnett2023bayesian}. The consistency theorem of \citet{bect2019supermartingale} treats EI with exact observations and knowledge gradient with noise. The recent fixed-prior minimax theory of \citet{vazquez2026fixed} also assumes exact observations. Practical EGO with a positive numerical nugget uses noise-free objective values, so its incumbent does not diverge \citep{wang2026practical}. None of these results describes the raw noisy BOI policy studied here.
 
 \section{Illustration and Discussion}
 \label{sec:discussion}
@@ -537,34 +309,15 @@ raw noisy BOI policy studied here.
 \centering
 \includegraphics[width=0.99\textwidth]{finite_arm.pdf}
 \caption{Eight independent standard-normal arms with unit observation noise.
-Lines and bands are medians and interquartile ranges over eight seeds. BOI-EI's
-normalized cumulative regret bends toward MVR, while posterior-mean-incumbent
-EI approaches zero. BOI-EI slowly equalizes allocations and increasingly
-selects high-variance arms. Its raw error keeps decreasing because of noise.
-The exact simulator and stable log-EI calculation are described in
-Appendix~\ref{app:experiment}.}
+Lines and bands are medians and interquartile ranges over eight seeds. BOI-EI's normalized cumulative regret bends toward MVR, while posterior-mean-incumbent EI approaches zero. BOI-EI slowly equalizes allocations and increasingly selects high-variance arms. Its raw error keeps decreasing because of noise. The exact simulator and stable log-EI calculation are described in Appendix~\ref{app:experiment}.}
 \label{fig:finite}
 \end{figure*}
 
-Figure~\ref{fig:finite} illustrates the finite-domain theorem. The slow
-variance-ratio convergence is expected from the $1/\sqrt{\log T}$ bound. The
-raw error appears to improve even while normalized cumulative regret turns
-upward. This is precisely why a noisy order statistic should not be used to
-validate optimization.
+Figure~\ref{fig:finite} illustrates the finite-domain theorem. The slow variance-ratio convergence is expected from the $1/\sqrt{\log T}$ bound. The raw error appears to improve even while normalized cumulative regret turns upward. This is precisely why a noisy order statistic should not be used to validate optimization.
 
-Our results concern the common analytic EI formula with a raw observation
-incumbent and latent posterior variance. They do not apply unchanged to noisy
-expected improvement that integrates uncertainty in the incumbent, to
-posterior-mean incumbents, or to predictive variances that add observation
-noise at the candidate. Hyperparameter learning and misspecification are also
-outside the present well-specified analysis. The explicit burn-in can be large,
-especially at low noise or when a variance ratio near one is requested. This is
-a feature of the phenomenon rather than a finite-sample performance claim.
+Our results concern the common analytic EI formula with a raw observation incumbent and latent posterior variance. They do not apply unchanged to noisy expected improvement that integrates uncertainty in the incumbent, to posterior-mean incumbents, or to predictive variances that add observation noise at the candidate. Hyperparameter learning and misspecification are also outside the present well-specified analysis. The explicit burn-in can be large, especially at low noise or when a variance ratio near one is requested. This is a feature of the phenomenon rather than a finite-sample performance claim.
 
-The main conclusion is metric-dependent. BOI-EI is a poor bandit policy because
-its long-run samples forget the objective. It is nevertheless a consistent
-pure-exploration policy when paired with a posterior-mean recommendation. Raw
-noisy extrema capture neither fact.
+The main conclusion is metric-dependent. BOI-EI is a poor bandit policy because its long-run samples forget the objective. It is nevertheless a consistent pure-exploration policy when paired with a posterior-mean recommendation. Raw noisy extrema capture neither fact.
 
 \bibliography{references}
 
@@ -573,214 +326,86 @@ noisy extrema capture neither fact.
 \section{Adaptive GP Conditioning}
 \label{app:posterior}
 
-Let $C(\cX)$ carry its supremum norm. A continuous Gaussian process on compact
-$\cX$ is a measurable Gaussian random element of this separable Banach space
-and satisfies $\E\|f\|_\infty<\infty$. Proposition 2.6 of
-\citet{bect2019supermartingale} establishes a measurable Gaussian conditional
-law after finitely many observations at adaptive predictable points, including
-Gaussian observation noise. Thus, for every $t$,
-\[
- m_t(x)=\E[f(x)\mid\cF_t]
-\]
-simultaneously in $x$, up to a version with continuous paths. Posterior
-covariances are the usual Schur complements and are $\cF_t$-measurable
-continuous functions.
+Let $C(\cX)$ carry its supremum norm. A continuous Gaussian process on compact $\cX$ is a measurable Gaussian random element of this separable Banach space and satisfies $\E\|f\|_\infty<\infty$. Proposition 2.6 of \citet{bect2019supermartingale} establishes a measurable Gaussian conditional law after finitely many observations at adaptive predictable points, including Gaussian observation noise. Thus, for every $t$, \[ m_t(x)=\E[f(x)\mid\cF_t] \] simultaneously in $x$, up to a version with continuous paths. Posterior covariances are the usual Schur complements and are $\cF_t$-measurable continuous functions.
 
-Independent randomized tie breaking can be appended to $\cF_t$. Since the
-coins are independent of $f$ and the noises, the same conditional identities
-hold. All statements below therefore cover deterministic or randomized
-measurable selections among acquisition maximizers.
+Independent randomized tie breaking can be appended to $\cF_t$. Since the coins are independent of $f$ and the noises, the same conditional identities hold. All statements below therefore cover deterministic or randomized measurable selections among acquisition maximizers.
 
 \section{Gaussian Extremes and Posterior Means}
 \label{app:extremes}
 
 \subsection{Proof of Lemma~\ref{lem:raw}}
 
-Continuity and compactness give $Z=\|f\|_\infty<\infty$ almost surely. For each
-$i$, $-Z+\epsilon_i\le Y_i\le Z+\epsilon_i$. Taking minima proves
-\eqref{eq:sandwich}.
+Continuity and compactness give $Z=\|f\|_\infty<\infty$ almost surely. For each $i$, $-Z+\epsilon_i\le Y_i\le Z+\epsilon_i$. Taking minima proves \eqref{eq:sandwich}.
 
-We recall the elementary Gaussian minimum law. If
-$E_T=\min_{i\le T}\epsilon_i$, then
-\[
- \frac{E_T}{\sigma\sqrt{2\log T}}\longrightarrow-1
- \quad\text{almost surely}.
-\]
-For completeness, fix $a>0$ and work first on dyadic $T=2^j$. Gaussian tail
-bounds and a union bound show that
-$E_{2^j}<-(1+a)\sigma\sqrt{2\log2^j}$ only finitely often. The probability that
-all $2^j$ samples exceed
-$-(1-a)\sigma\sqrt{2\log2^j}$ is at most
-\[
- \exp\!\left(-c_a2^{j(2a-a^2)}/\sqrt j\right),
-\]
-which is summable. Borel--Cantelli gives the two bounds on dyadic indices.
-Monotonicity of $E_T$ and then $a\downarrow0$ fill the intervals between them.
-Since $Z/\sqrt{\log T}\to0$, \eqref{eq:sandwich} proves the scale for $B_T$.
-The divergence of $B_T-f^*$ follows because $f^*$ is finite.
+We recall the elementary Gaussian minimum law. If $E_T=\min_{i\le T}\epsilon_i$, then \[ \frac{E_T}{\sigma\sqrt{2\log T}}\longrightarrow-1 \quad\text{almost surely}. \] For completeness, fix $a>0$ and work first on dyadic $T=2^j$. Gaussian tail bounds and a union bound show that $E_{2^j}<-(1+a)\sigma\sqrt{2\log2^j}$ only finitely often. The probability that all $2^j$ samples exceed $-(1-a)\sigma\sqrt{2\log2^j}$ is at most \[ \exp\!\left(-c_a2^{j(2a-a^2)}/\sqrt j\right), \] which is summable. Borel--Cantelli gives the two bounds on dyadic indices. Monotonicity of $E_T$ and then $a\downarrow0$ fill the intervals between them. Since $Z/\sqrt{\log T}\to0$, \eqref{eq:sandwich} proves the scale for $B_T$. The divergence of $B_T-f^*$ follows because $f^*$ is finite.
 
 \subsection{Proof of Lemma~\ref{lem:mean}}
 
-Set $M_t=\E[Z\mid\cF_t]$. By Appendix~\ref{app:posterior},
-\[
- \sup_x|m_t(x)|
- =\sup_x|\E[f(x)\mid\cF_t]|
- \le M_t.
-\]
-The martingale $M_t$ is uniformly integrable because it is obtained by
-conditioning the integrable variable $Z$. It converges almost surely. Every
-convergent real sequence is bounded, which proves the result.
+Set $M_t=\E[Z\mid\cF_t]$. By Appendix~\ref{app:posterior}, \[ \sup_x|m_t(x)| =\sup_x|\E[f(x)\mid\cF_t]| \le M_t. \] The martingale $M_t$ is uniformly integrable because it is obtained by conditioning the integrable variable $Z$. It converges almost surely. Every convergent real sequence is bounded, which proves the result.
 
 \section{EI and Variance}
 \label{app:comparison}
 
 \subsection{Proof of Lemma~\ref{lem:comparison}}
 
-Continuity gives a point $x_v$ with $s(x_v)=v$. Since $B=-a<-K\le m(x)$,
-zero-variance points have zero improvement. Consider a positive-variance point
-$x$ satisfying
-\[
- s(x)\le\eta\frac{a-K}{a+K}v.
-\]
-Define $u_x=(a+m(x))/s(x)$ and $u_v=(a+m(x_v))/v$. Then
-\[
- u_x\ge\frac{a+K}{\eta v}\ge u_v.
-\]
-The derivative $\tau'(z)=\Phi(z)$ is nonnegative. Hence
-\[
+Continuity gives a point $x_v$ with $s(x_v)=v$. Since $B=-a<-K\le m(x)$, zero-variance points have zero improvement. Consider a positive-variance point $x$ satisfying \[ s(x)\le\eta\frac{a-K}{a+K}v. \] Define $u_x=(a+m(x))/s(x)$ and $u_v=(a+m(x_v))/v$. Then \[ u_x\ge\frac{a+K}{\eta v}\ge u_v. \] The derivative $\tau'(z)=\Phi(z)$ is nonnegative. Hence \[
  \begin{aligned}
  \EI(x)&=s(x)\tau(-u_x)\\
  &\le\eta\frac{a-K}{a+K}v\tau(-u_v)
  <\eta\EI(x_v).
  \end{aligned}
-\]
-Such an $x$ is not an $\eta$-weak maximizer.
+\] Such an $x$ is not an $\eta$-weak maximizer.
 
 \subsection{Proof of Theorem~\ref{thm:mvr}}
 
-On an almost-sure event, Lemma~\ref{lem:mean} supplies a finite $K$ valid for
-all $t$ and $x$. Lemma~\ref{lem:raw} supplies
-$a_t=-B_t=\sigma\sqrt{2\log t}(1+o(1))$, so $a_t>K$ eventually. Applying
-Lemma~\ref{lem:comparison},
-\[
- \frac{s_t(X_{t+1})}{v_t}
- >\eta\frac{a_t-K}{a_t+K}
- =\eta\left(1-\frac{2K}{a_t+K}\right).
-\]
-This proves \eqref{eq:mvr-rate}. For $\eta=1$, the ratio is at most one, so
-the one-sided bound proves convergence and the asserted gap.
+On an almost-sure event, Lemma~\ref{lem:mean} supplies a finite $K$ valid for all $t$ and $x$. Lemma~\ref{lem:raw} supplies $a_t=-B_t=\sigma\sqrt{2\log t}(1+o(1))$, so $a_t>K$ eventually. Applying Lemma~\ref{lem:comparison}, \[ \frac{s_t(X_{t+1})}{v_t} >\eta\frac{a_t-K}{a_t+K} =\eta\left(1-\frac{2K}{a_t+K}\right). \] This proves \eqref{eq:mvr-rate}. For $\eta=1$, the ratio is at most one, so the one-sided bound proves convergence and the asserted gap.
 
 \section{Finite-Confidence Burn-In}
 \label{app:burnin}
 
 \subsection{Proof of Theorem~\ref{thm:burnin}}
 
-Markov's inequality gives $\Prob(Z>L)\le\delta/3$. Doob's $L^p$ maximal
-inequality gives
-\[
+Markov's inequality gives $\Prob(Z>L)\le\delta/3$. Doob's $L^p$ maximal inequality gives \[
  \begin{aligned}
  \Prob\left(\sup_tM_t>K\right)
  &\le K^{-p}\E\left[\sup_tM_t^p\right]\\
  &\le K^{-p}\left(\frac{p}{p-1}\right)^p\E[Z^p]
  =\delta/3.
  \end{aligned}
-\]
-Let $q=\Phi(-(A+L)/\sigma)$. Independence of the observation noises gives
-\[
- \Prob\left(\min_{i\le N}\epsilon_i>-(A+L)\right)
- =(1-q)^N\le e^{-Nq}\le\delta/3.
-\]
-Outside these three exceptional events, $|m_t(x)|\le K$ for every $t,x$ and
-$B_N\le L-(A+L)=-A$. Since $B_t$ is nonincreasing, $-B_t\ge A$ for all
-$t\ge N$. A direct calculation gives
-\[
- \eta\frac{A-K}{A+K}=\rho.
-\]
-Lemma~\ref{lem:comparison} completes the proof. Standard Gaussian maximal
-moment bounds give $L,K=O(\E Z+\sqrt{\log(1/\delta)})$ when $p$ is of order
-$\log(1/\delta)$. The Gaussian lower-tail probability in the denominator of
-$N$ explains the potentially large burn-in.
+\] Let $q=\Phi(-(A+L)/\sigma)$. Independence of the observation noises gives \[ \Prob\left(\min_{i\le N}\epsilon_i>-(A+L)\right) =(1-q)^N\le e^{-Nq}\le\delta/3. \] Outside these three exceptional events, $|m_t(x)|\le K$ for every $t,x$ and $B_N\le L-(A+L)=-A$. Since $B_t$ is nonincreasing, $-B_t\ge A$ for all $t\ge N$. A direct calculation gives \[ \eta\frac{A-K}{A+K}=\rho. \] Lemma~\ref{lem:comparison} completes the proof. Standard Gaussian maximal moment bounds give $L,K=O(\E Z+\sqrt{\log(1/\delta)})$ when $p$ is of order $\log(1/\delta)$. The Gaussian lower-tail probability in the denominator of $N$ explains the potentially large burn-in.
 
 \section{Posterior Contraction}
 \label{app:variance}
 
 \subsection{Proof of Theorem~\ref{thm:variance}}
 
-Fix any $c<\eta$. Theorem~\ref{thm:mvr} gives an almost surely finite $T_0$
-such that $s_{t-1}(X_t)\ge cv_{t-1}$ for every $t>T_0$. Posterior variances
-are nonincreasing under conditioning. Hence
-\[
- (T-T_0)c^2v_T^2
- \le\sum_{t=T_0+1}^T s_{t-1}^2(X_t).
-\]
-For every realized adaptive design, the matrix determinant lemma gives
-\[
- \sum_{t=1}^T\log(1+\sigma^{-2}s_{t-1}^2(X_t))
- =\log\det(I+\sigma^{-2}K_T)
- \le2\gamma_T.
-\]
-For $0\le u\le1$, concavity gives
-$\log(1+\sigma^{-2}u)\ge u\log(1+\sigma^{-2})$. This proves
-\eqref{eq:variance-sum}. Since $T_0$ is finite, \eqref{eq:variance-rate}
-follows.
+Fix any $c<\eta$. Theorem~\ref{thm:mvr} gives an almost surely finite $T_0$ such that $s_{t-1}(X_t)\ge cv_{t-1}$ for every $t>T_0$. Posterior variances are nonincreasing under conditioning. Hence \[ (T-T_0)c^2v_T^2 \le\sum_{t=T_0+1}^T s_{t-1}^2(X_t). \] For every realized adaptive design, the matrix determinant lemma gives \[ \sum_{t=1}^T\log(1+\sigma^{-2}s_{t-1}^2(X_t)) =\log\det(I+\sigma^{-2}K_T) \le2\gamma_T. \] For $0\le u\le1$, concavity gives $\log(1+\sigma^{-2}u)\ge u\log(1+\sigma^{-2})$. This proves \eqref{eq:variance-sum}. Since $T_0$ is finite, \eqref{eq:variance-rate} follows.
 
-On the event of Theorem~\ref{thm:burnin}, take $c=\rho$ and $T_0=N$. For
-$T\ge2N$,
-\[
- \frac{T}{2}\rho^2v_T^2
- \le\frac{2\gamma_T}{\log(1+\sigma^{-2})},
-\]
-which is \eqref{eq:variance-finite}.
+On the event of Theorem~\ref{thm:burnin}, take $c=\rho$ and $T_0=N$. For $T\ge2N$, \[ \frac{T}{2}\rho^2v_T^2 \le\frac{2\gamma_T}{\log(1+\sigma^{-2})}, \] which is \eqref{eq:variance-finite}.
 
 \section{Uniform Posterior Error}
 \label{app:regret}
 
-We first rule out a hidden entropy factor from an arbitrarily small posterior
-variance.
+We first rule out a hidden entropy factor from an arbitrarily small posterior variance.
 
 \begin{lemma}[Variance lower bound]
 \label{lem:variance-lower}
-Fix $x_0$ with $q_0=k(x_0,x_0)>0$. For every adaptive realized design,
-\[
- v_T^2\ge s_T^2(x_0)
- \ge\frac{q_0\sigma^2}{\sigma^2+T}.
-\]
+Fix $x_0$ with $q_0=k(x_0,x_0)>0$. For every adaptive realized design, \[ v_T^2\ge s_T^2(x_0) \ge\frac{q_0\sigma^2}{\sigma^2+T}. \]
 \end{lemma}
 
 \begin{proof}
-For the realized points, write $k_0=k(X_T,x_0)$ and
-$a=k_0/q_0$. The Schur complement
-$U=K_T-k_0k_0^\top/q_0$ is positive semidefinite. Put
-$H=U+\sigma^2I$. The Sherman--Morrison identity gives
-\[
- s_T^2(x_0)
- =\frac{q_0}{1+q_0a^\top H^{-1}a}.
-\]
-Since $H\succeq\sigma^2I$ and
-$k(x_i,x_0)^2\le k(x_i,x_i)q_0\le q_0$,
-\[
- a^\top H^{-1}a\le\frac{\|a\|^2}{\sigma^2}
- \le\frac{T}{q_0\sigma^2}.
-\]
-Inverting proves the claim. The argument is pointwise in the realized design,
-so adaptivity causes no change.
+For the realized points, write $k_0=k(X_T,x_0)$ and $a=k_0/q_0$. The Schur complement $U=K_T-k_0k_0^\top/q_0$ is positive semidefinite. Put $H=U+\sigma^2I$. The Sherman--Morrison identity gives \[ s_T^2(x_0) =\frac{q_0}{1+q_0a^\top H^{-1}a}. \] Since $H\succeq\sigma^2I$ and $k(x_i,x_0)^2\le k(x_i,x_i)q_0\le q_0$, \[ a^\top H^{-1}a\le\frac{\|a\|^2}{\sigma^2} \le\frac{T}{q_0\sigma^2}. \] Inverting proves the claim. The argument is pointwise in the realized design, so adaptivity causes no change.
 \end{proof}
 
 \subsection{Proof of Theorem~\ref{thm:regret}}
 
-Conditionally on $\cF_T$, $g_T=f-m_T$ is a centered continuous GP with
-covariance $k_T$. Let $d_T$ be its canonical metric. Conditioning decreases
-covariance in positive-semidefinite order, so $d_T\le d_k$. Its diameter is at
-most $2v_T$. Apply Dudley's entropy integral to the process indexed by
-$\cX\times\{-1,1\}$, which represents the absolute supremum. Assumption
-\eqref{eq:entropy} gives a deterministic $C_0$ such that
+Conditionally on $\cF_T$, $g_T=f-m_T$ is a centered continuous GP with covariance $k_T$. Let $d_T$ be its canonical metric. Conditioning decreases covariance in positive-semidefinite order, so $d_T\le d_k$. Its diameter is at most $2v_T$. Apply Dudley's entropy integral to the process indexed by $\cX\times\{-1,1\}$, which represents the absolute supremum. Assumption \eqref{eq:entropy} gives a deterministic $C_0$ such that
 \begin{equation}
  \E[\|g_T\|_\infty\mid\cF_T]
  \le C_0v_T\sqrt{\log(e/v_T)}.
  \label{eq:dudley}
 \end{equation}
-Lemma~\ref{lem:variance-lower} gives
-$\log(e/v_T)=O(\log T)$.
+Lemma~\ref{lem:variance-lower} gives $\log(e/v_T)=O(\log T)$.
 
 Conditional Borell concentration yields
 \begin{align*}
@@ -791,139 +416,59 @@ Conditional Borell concentration yields
  \,\middle|\,\cF_T\right)\\
  &\hspace{35mm}\le T^{-2}.
 \end{align*}
-Taking expectations gives the same unconditional bound. Ordinary
-Borel--Cantelli and \eqref{eq:dudley} imply
-$\|g_T\|_\infty=O(v_T\sqrt{\log T})$ almost surely. If $x^*$ minimizes $f$,
-then
-\[
+Taking expectations gives the same unconditional bound. Ordinary Borel--Cantelli and \eqref{eq:dudley} imply $\|g_T\|_\infty=O(v_T\sqrt{\log T})$ almost surely. If $x^*$ minimizes $f$, then \[
  \begin{aligned}
  f(\widehat x_T)-f(x^*)
  &\le |g_T(\widehat x_T)|+|g_T(x^*)|\\
  &\quad +m_T(\widehat x_T)-m_T(x^*)\\
  &\le2\|g_T\|_\infty.
  \end{aligned}
-\]
-Theorem~\ref{thm:variance} proves \eqref{eq:proper-rate}.
+\] Theorem~\ref{thm:variance} proves \eqref{eq:proper-rate}.
 
-For the finite-confidence claim, run Theorem~\ref{thm:burnin} at confidence
-$\delta/2$. On its event, \eqref{eq:variance-finite} holds. For each $T$, set
-the conditional Borell failure probability to
-$3\delta/(\pi^2T^2)$. These probabilities sum to $\delta/2$. A union bound,
-\eqref{eq:dudley}, and Lemma~\ref{lem:variance-lower} show simultaneously for
-all $T\ge2N$ that
-\[
- \|g_T\|_\infty
- \le C'v_T\sqrt{\log(T/\delta)}.
-\]
-Substitution of \eqref{eq:variance-finite} and the preceding two-supremum
-argument prove \eqref{eq:proper-finite}.
+For the finite-confidence claim, run Theorem~\ref{thm:burnin} at confidence $\delta/2$. On its event, \eqref{eq:variance-finite} holds. For each $T$, set the conditional Borell failure probability to $3\delta/(\pi^2T^2)$. These probabilities sum to $\delta/2$. A union bound, \eqref{eq:dudley}, and Lemma~\ref{lem:variance-lower} show simultaneously for all $T\ge2N$ that \[ \|g_T\|_\infty \le C'v_T\sqrt{\log(T/\delta)}. \] Substitution of \eqref{eq:variance-finite} and the preceding two-supremum argument prove \eqref{eq:proper-finite}.
 
 \section{Finite-Domain Allocation}
 \label{app:finite}
 
 \subsection{Proof of Theorem~\ref{thm:finite}}
 
-Let $I$ be the random set of points sampled infinitely often. It is nonempty.
-Suppose $I\ne\cX$. Observing each coordinate in $I$ infinitely often makes its
-posterior variance tend to zero. Strict positive definiteness implies that,
-even after conditioning on the exact values $f_I$, every coordinate outside
-$I$ retains positive conditional variance after its finitely many noisy
-observations. Thus $v_T$ stays bounded away from zero, while every point
-selected at sufficiently late times belongs to $I$ and has variance tending to
-zero. This contradicts Theorem~\ref{thm:mvr}. Hence every $n_i(T)\to\infty$.
+Let $I$ be the random set of points sampled infinitely often. It is nonempty. Suppose $I\ne\cX$. Observing each coordinate in $I$ infinitely often makes its posterior variance tend to zero. Strict positive definiteness implies that, even after conditioning on the exact values $f_I$, every coordinate outside $I$ retains positive conditional variance after its finitely many noisy observations. Thus $v_T$ stays bounded away from zero, while every point selected at sufficiently late times belongs to $I$ and has variance tending to zero. This contradicts Theorem~\ref{thm:mvr}. Hence every $n_i(T)\to\infty$.
 
-Repeated observations at a point can be compressed to their sample mean. The
-posterior covariance of $f=(f_1,\ldots,f_m)$ is
-\[
+Repeated observations at a point can be compressed to their sample mean. The posterior covariance of $f=(f_1,\ldots,f_m)$ is \[
  \begin{aligned}
  S_T&=(K^{-1}+\sigma^{-2}D_T)^{-1},\\
  D_T&=\diag(n_1(T),\ldots,n_m(T)).
  \end{aligned}
-\]
-Write
-\[
- S_T=\sigma^2D_T^{-1/2}
- \left(I+\sigma^2D_T^{-1/2}K^{-1}D_T^{-1/2}\right)^{-1}
- D_T^{-1/2}.
-\]
-The middle perturbation has operator norm at most
-$\sigma^2\|K^{-1}\|/\min_i n_i(T)=o(1)$. Its Neumann expansion proves
-\eqref{eq:finite-asymptotic} uniformly over the finite set.
+\] Write \[ S_T=\sigma^2D_T^{-1/2} \left(I+\sigma^2D_T^{-1/2}K^{-1}D_T^{-1/2}\right)^{-1} D_T^{-1/2}. \] The middle perturbation has operator norm at most $\sigma^2\|K^{-1}\|/\min_i n_i(T)=o(1)$. Its Neumann expansion proves \eqref{eq:finite-asymptotic} uniformly over the finite set.
 
-Let $A_{T+1}$ be the point selected next and
-$n_{\min}(T)=\min_i n_i(T)$. Theorem~\ref{thm:mvr} and
-\eqref{eq:finite-asymptotic} give
+Let $A_{T+1}$ be the point selected next and $n_{\min}(T)=\min_i n_i(T)$. Theorem~\ref{thm:mvr} and \eqref{eq:finite-asymptotic} give
 \begin{equation}
  \limsup_{T\to\infty}
  \frac{n_{A_{T+1}}(T)}{n_{\min}(T)}\le\eta^{-2}.
  \label{eq:selected-count}
 \end{equation}
-At horizon $T$, let $\tau_i(T)$ be the last round at which point $i$ was
-selected. Every $\tau_i(T)\to\infty$. Immediately before that selection,
-\eqref{eq:selected-count} gives
-\[
- n_i(\tau_i(T)-1)
- \le(\eta^{-2}+o(1))\min_jn_j(\tau_i(T)-1).
-\]
-After one increment, point $i$ is not selected again before $T$, while every
-other count can only increase. Uniformly over the finite point set,
-\[
- \max_i n_i(T)\le(\eta^{-2}+o(1))\min_jn_j(T)+1.
-\]
-The minimum tends to infinity, so the first part of \eqref{eq:persistent}
-follows. Since the counts sum to $T$,
-$T\le m\max_i n_i(T)\le(m\eta^{-2}+o(1))\min_jn_j(T)$, which proves its
-second part. The nonnegative regret gaps then prove \eqref{eq:linear-weak}.
-For exact EI, $\eta=1$, so the ratio of maximum and minimum counts tends to one
-and \eqref{eq:equal} follows.
+At horizon $T$, let $\tau_i(T)$ be the last round at which point $i$ was selected. Every $\tau_i(T)\to\infty$. Immediately before that selection, \eqref{eq:selected-count} gives \[ n_i(\tau_i(T)-1) \le(\eta^{-2}+o(1))\min_jn_j(\tau_i(T)-1). \] After one increment, point $i$ is not selected again before $T$, while every other count can only increase. Uniformly over the finite point set, \[ \max_i n_i(T)\le(\eta^{-2}+o(1))\min_jn_j(T)+1. \] The minimum tends to infinity, so the first part of \eqref{eq:persistent} follows. Since the counts sum to $T$, $T\le m\max_i n_i(T)\le(m\eta^{-2}+o(1))\min_jn_j(T)$, which proves its second part. The nonnegative regret gaps then prove \eqref{eq:linear-weak}. For exact EI, $\eta=1$, so the ratio of maximum and minimum counts tends to one and \eqref{eq:equal} follows.
 
-Equation \eqref{eq:linear} is now the identity
-\[
- \frac{R_T}{T}=\sum_i\frac{n_i(T)}{T}(f_i-f^*).
-\]
-Strict positive definiteness makes all pairwise differences nondegenerate
-Gaussians. The minimizer is unique almost surely and the displayed uniform
-average is positive.
+Equation \eqref{eq:linear} is now the identity \[ \frac{R_T}{T}=\sum_i\frac{n_i(T)}{T}(f_i-f^*). \] Strict positive definiteness makes all pairwise differences nondegenerate Gaussians. The minimizer is unique almost surely and the displayed uniform average is positive.
 
-Finally, pre-generate an iid noise sequence for every point. Since
-$n_i(T)\to\infty$, the strong law makes each observed sample mean converge to
-$f_i$. The posterior formula and the same Neumann expansion give
-$m_T(i)\to f_i$ uniformly over the finite set. The unique minimizer is
-therefore the posterior-mean recommendation after some finite random time.
+Finally, pre-generate an iid noise sequence for every point. Since $n_i(T)\to\infty$, the strong law makes each observed sample mean converge to $f_i$. The posterior formula and the same Neumann expansion give $m_T(i)\to f_i$ uniformly over the finite set. The unique minimizer is therefore the posterior-mean recommendation after some finite random time.
 
 \section{Experimental Details}
 \label{app:experiment}
 
-Figure~\ref{fig:finite} uses $m=8$, independent $N(0,1)$ prior coordinates,
-$\sigma=1$, and $T=10{,}000$. Seeds are
-$20{,}260{,}803,\ldots,20{,}260{,}810$. Each policy initially samples every
-point once. BOI-EI then uses $B_t$, BPMI-EI uses $\min_i m_t(i)$ as its
-incumbent, and MVR maximizes $s_t(i)$. All policies receive the same
-pre-generated noise array within a seed.
+Figure~\ref{fig:finite} uses $m=8$, independent $N(0,1)$ prior coordinates, $\sigma=1$, and $T=10{,}000$. Seeds are $20{,}260{,}803,\ldots,20{,}260{,}810$. Each policy initially samples every point once. BOI-EI then uses $B_t$, BPMI-EI uses $\min_i m_t(i)$ as its incumbent, and MVR maximizes $s_t(i)$. All policies receive the same pre-generated noise array within a seed.
 
-The first panel reports $R_T/T$. The second reports
-$\max_i|n_i(T)/T-1/8|$. The third reports
-$s_{T-1}(X_T)/\max_i s_{T-1}(i)$. The final panel reports $B_T-f^*$. Lines are
-seed medians and bands span the first and third quartiles at 80 geometrically
-spaced checkpoints.
+The first panel reports $R_T/T$. The second reports $\max_i|n_i(T)/T-1/8|$. The third reports $s_{T-1}(X_T)/\max_i s_{T-1}(i)$. The final panel reports $B_T-f^*$. Lines are seed medians and bands span the first and third quartiles at 80 geometrically spaced checkpoints.
 
-EI is optimized through its logarithm, which has identical exact maximizers
-\citep{ament2023unexpected}. For $z>-8$ we evaluate
-$\log\{s[z\Phi(z)+\phi(z)]\}$ directly. For $z\le-8$, we use
-\[
+EI is optimized through its logarithm, which has identical exact maximizers \citep{ament2023unexpected}. For $z>-8$ we evaluate $\log\{s[z\Phi(z)+\phi(z)]\}$ directly. For $z\le-8$, we use \[
  \begin{aligned}
  \log\EI={}&\log s-\frac{z^2}{2}-\frac12\log(2\pi)-2\log(-z)\\
  &+\log\left(1-\frac3{z^2}+\frac{15}{z^4}-\frac{105}{z^6}\right.\\
  &\hspace{3.3em}\left.+\frac{945}{z^8}-\frac{10395}{z^{10}}\right).
  \end{aligned}
-\]
-This is the alternating Mills expansion. Comparison at 100-digit precision
-over $z\in[-100,-8.01]$ gives maximum absolute log-error
-$1.7\times10^{-6}$, attained at the switch point.
+\] This is the alternating Mills expansion. Comparison at 100-digit precision over $z\in[-100,-8.01]$ gives maximum absolute log-error $1.7\times10^{-6}$, attained at the switch point.
 
-The experiment ran in 50 seconds on an eight-thread Intel CPU with 24 GB RAM,
-using Python 3.13, NumPy 2.3, SciPy 1.16, and Matplotlib 3.10. The supplemental
-command is
+The experiment ran in 50 seconds on an eight-thread Intel CPU with 24 GB RAM, using Python 3.13, NumPy 2.3, SciPy 1.16, and Matplotlib 3.10. The supplemental command is
 \begin{verbatim}
 python make_finite_arm_figure.py
 \end{verbatim}

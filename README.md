@@ -49,5 +49,6 @@ Bayesian optimization, expected improvement, Gaussian processes, simple regret, 
 
 ## Files
 
+- `main_2026-08-11.pdf`, the paper as first published, with its OpenTimestamps proof `main_2026-08-11.pdf.ots`.
 - source: `aistats2027.sty`, `main_2026-08-11.tex`, `references.bib`.
-- also: `finite_arm.pdf`, `main_2026-08-11.pdf`.
+- also: `finite_arm.pdf`.

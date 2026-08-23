@@ -49,8 +49,6 @@ Bayesian optimization, expected improvement, Gaussian processes, simple regret, 
 
 ## Files
 
-- `main.pdf`
-- `main.tex`
-- `references.bib`
-- `aistats2027.sty`, `fancyhdr.sty`
-- `main.pdf.ots`, `README.md.ots` OpenTimestamps priority proofs
+- `main_old_2026-08-11.pdf`, the paper as first published, with its OpenTimestamps proof `main_old_2026-08-11.pdf.ots`.
+- source: `aistats2027.sty`, `main.tex`, `references.bib`.
+- also: `finite_arm.pdf`.
